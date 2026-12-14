@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   Users,
@@ -13,7 +12,7 @@ import {
 } from "lucide-react";
 
 const API_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+  import.meta.env.VITE_API_URL || "http://localhost:3000/api/applicants";
 
 const statuses = ["new", "interview", "hired", "rejected"];
 
@@ -46,7 +45,7 @@ function App() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(`${API_URL}/applicants`);
+      const response = await fetch(`${API_URL}/get`);
 
       if (!response.ok) {
         throw new Error("Failed to fetch applicants");
@@ -81,7 +80,7 @@ function App() {
       setSaving(true);
       setError("");
 
-      const response = await fetch(`${API_URL}/applicants`, {
+      const response = await fetch(`${API_URL}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -116,16 +115,13 @@ function App() {
     try {
       setError("");
 
-      const response = await fetch(
-        `${API_URL}/applicants/${id}/status`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ status }),
-        }
-      );
+      const response = await fetch(`${API_URL}/${id}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status }),
+      });
 
       if (!response.ok) {
         throw new Error("Unable to update status");
@@ -135,8 +131,8 @@ function App() {
         prev.map((applicant) =>
           (applicant._id || applicant.id) === id
             ? { ...applicant, status }
-            : applicant
-        )
+            : applicant,
+        ),
       );
     } catch (err) {
       setError(err.message);
@@ -152,7 +148,7 @@ function App() {
     try {
       setError("");
 
-      const response = await fetch(`${API_URL}/applicants/${id}`, {
+      const response = await fetch(`${API_URL}/${id}`, {
         method: "DELETE",
       });
 
@@ -161,7 +157,7 @@ function App() {
       }
 
       setApplicants((prev) =>
-        prev.filter((applicant) => (applicant._id || applicant.id) !== id)
+        prev.filter((applicant) => (applicant._id || applicant.id) !== id),
       );
     } catch (err) {
       setError(err.message);
@@ -171,8 +167,7 @@ function App() {
   // Search and filter
   const filteredApplicants = useMemo(() => {
     return applicants.filter((applicant) => {
-      const matchesStatus =
-        filter === "all" || applicant.status === filter;
+      const matchesStatus = filter === "all" || applicant.status === filter;
 
       const matchesSearch =
         applicant.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -418,14 +413,20 @@ function App() {
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td colSpan="5" className="py-12 text-center text-slate-500">
+                    <td
+                      colSpan="5"
+                      className="py-12 text-center text-slate-500"
+                    >
                       Loading applicants...
                     </td>
                   </tr>
                 ) : filteredApplicants.length === 0 ? (
                   <tr>
                     <td colSpan="5" className="py-12 text-center">
-                      <Users className="mx-auto mb-2 text-slate-300" size={32} />
+                      <Users
+                        className="mx-auto mb-2 text-slate-300"
+                        size={32}
+                      />
                       <p className="font-medium text-slate-600">
                         No applicants found
                       </p>
@@ -439,10 +440,7 @@ function App() {
                     const id = applicant._id || applicant.id;
 
                     return (
-                      <tr
-                        key={id}
-                        className="transition hover:bg-slate-50/70"
-                      >
+                      <tr key={id} className="transition hover:bg-slate-50/70">
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 font-bold text-blue-600">
@@ -461,7 +459,7 @@ function App() {
                         <td className="px-6 py-4 text-sm font-medium">
                           Rs.{" "}
                           {Number(applicant.expectedSalary).toLocaleString(
-                            "en-PK"
+                            "en-PK",
                           )}
                         </td>
 
@@ -499,7 +497,8 @@ function App() {
           </div>
 
           <div className="border-t border-slate-100 px-6 py-4 text-xs text-slate-500">
-            Showing {filteredApplicants.length} of {applicants.length} applicants
+            Showing {filteredApplicants.length} of {applicants.length}{" "}
+            applicants
           </div>
         </section>
       </main>

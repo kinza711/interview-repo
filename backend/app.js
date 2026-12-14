@@ -6,18 +6,17 @@ import applicationRoutes from "./routes/applicationRoutes.js";
 import dotenv from "dotenv";
 
 // to fetch and store data
-app.use(cors());
-app.use(express.json());
 
 dotenv.config();
 
-//cors setup for both production and local system
-const allowedOrigin = "http://localhost:5173";
+//cors setup
 app.use(
   cors({
-    origin: allowedOrigin, // frontend live URL
+    origin: "http://localhost:5173",
   }),
 );
+
+app.use(express.json());
 
 mongoose
   .connect(process.env.MONGO_URI)
